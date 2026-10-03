@@ -160,6 +160,12 @@ export class LayerTreeView implements LayerTreeGroup {
 		yield* layerEntriesSelected(this);
 	}
 
+	clearSelection(): void {
+		for (const entry of this.layerEntriesAll()) {
+			entry.selected = false;
+		}
+	}
+
 	on<T extends keyof LayerTreeEventType>(type: T, listener: LayerTreeEventListener<T>): this {
 		this.#listeners[type].add(listener);
 		return this;
@@ -600,7 +606,16 @@ export class MapLibreCompondLayerSwitcherControl implements maplibregl.IControl 
 		this.#base = new LayerTreeView(this, true);
 		this.#base.on('LayerChanged', (e) => {
 			if (this.#map) {
+				// Clear all optional-entry checkboxes
+				for (const checkbox of this.#optional.querySelectorAll('input[type=checkbox]')) {
+					if ((checkbox as HTMLInputElement).checked) {
+						(checkbox as HTMLInputElement).checked = false;
+						checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+					}
+				}
+
 				applyBaseLayerChange(this.#map, e.detail.layerEntry);
+				this.#overlay.clearSelection();
 			}
 		});
 		this.#base.on('LayerModificationChanged', (e) => {
