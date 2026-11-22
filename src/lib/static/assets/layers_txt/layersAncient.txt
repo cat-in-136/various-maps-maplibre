@@ -8,7 +8,7 @@
                     "type": "Layer",
                     "id": "overlay-rapid16",
                     "title": "迅速測図（関東平野、1880年代）",
-                    "url": "https://habs.rad.naro.go.jp/rapid16/{z}/{x}/{y}.png",
+                    "url": "https://boiledorange73.sakura.ne.jp/ws/tile/Kanto_Rapid-900913/{z}/{x}/{y}.jpg",
                     "scheme": "tms",
                     "minZoom": 8,
                     "maxZoom": 17,
@@ -18,7 +18,7 @@
                     "type": "Layer",
                     "id": "overlay-Tokyo5000-900913",
                     "title": "東京五千分の一（1883年）",
-                    "url": "https://boiledorange73.sakura.ne.jp/ws/tile/Tokyo5000-900913/{z}/{x}/{y}.png",
+                    "url": "https://boiledorange73.sakura.ne.jp/ws/tile/Tokyo5000-900913/{z}/{x}/{y}.jpg",
                     "minZoom": 8,
                     "maxZoom": 18,
                     "attribution": "<a target=\"_blank\" href=\"https://www.naro.go.jp/laboratory/niaes/\">農研機構農業環境研究部門</a>"
