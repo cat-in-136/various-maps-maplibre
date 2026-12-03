@@ -15,8 +15,8 @@
 	"devDependencies": {
 		"@eslint/compat": "^2.0.3",
 		"@maplibre/maplibre-gl-geocoder": "^1.9.1",
-		"@sveltejs/adapter-static": "^3.0.0",
-		"@sveltejs/kit": "^2.25.0",
+		"@sveltejs/adapter-static": "^4.0.1",
+		"@sveltejs/kit": "^3.4.1",
 		"@sveltejs/vite-plugin-svelte": "^7.1.2",
 		"@types/geojson-vt": "^3.2.5",
 		"@types/topojson-client": "^3.1.5",

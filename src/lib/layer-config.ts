@@ -3,9 +3,7 @@ import * as maplibregl from 'maplibre-gl';
 import { PetitLogic } from '$lib/petitlogic';
 
 export type LayerFormat =
-	| 'style'
-	| { tile: 'raster' | 'vector' | 'geojson' }
-	| { single: 'geojson' };
+	'style' | { tile: 'raster' | 'vector' | 'geojson' } | { single: 'geojson' };
 
 export interface Layer {
 	type: string;

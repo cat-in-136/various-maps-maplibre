@@ -1,9 +1,7 @@
 import * as maplibregl from 'maplibre-gl';
 
 export type DynamicAttributionDataEvent =
-	| maplibregl.MapSourceDataEvent
-	| maplibregl.MapStyleDataEvent
-	| maplibregl.MapTerrainEvent;
+	maplibregl.MapSourceDataEvent | maplibregl.MapStyleDataEvent | maplibregl.MapTerrainEvent;
 
 export type DynamicAttributionControlAttributionWillUpdateEvent = {
 	type: 'attributionwillupdate';
