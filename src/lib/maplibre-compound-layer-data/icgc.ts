@@ -1,4 +1,4 @@
-import type { LayerConfigEntry } from '$lib/layer-config';
+import type { LayerConfigEntry } from '#lib/layer-config';
 
 export const ICGC_VECTOR_BASE_LAYERS: LayerConfigEntry[] = [
 	{

@@ -1,10 +1,10 @@
 import * as maplibregl from 'maplibre-gl';
-import { createStyleSwapOption } from '$lib/layer-config';
-import { GeoJsonLayerConverter } from '$lib/geojson-layer-converter';
-import type { Layer, LayerConfigEntry, LayerFormat, LayerGroup } from '$lib/layer-config';
-import { isLayer, isLayerGroup } from '$lib/layer-config';
-import { VectorOverlayLayerCreator } from '$lib/vector-overlay-layer-creater';
-import type { TerrainSources } from '$lib/maplibre-compound-layer-data/terrain';
+import { createStyleSwapOption } from '#lib/layer-config';
+import { GeoJsonLayerConverter } from '#lib/geojson-layer-converter';
+import type { Layer, LayerConfigEntry, LayerFormat, LayerGroup } from '#lib/layer-config';
+import { isLayer, isLayerGroup } from '#lib/layer-config';
+import { VectorOverlayLayerCreator } from '#lib/vector-overlay-layer-creater';
+import type { TerrainSources } from '#lib/maplibre-compound-layer-data/terrain';
 
 const ELEMENT_CLASS_PREFIX = 'maplibregl-ctrl-compound-layer';
 

@@ -1,4 +1,4 @@
-import type { LayerConfigEntry } from '$lib/layer-config';
+import type { LayerConfigEntry } from '#lib/layer-config';
 
 export const WEATHER_OVERLAY_LAYERS: LayerConfigEntry[] = [
 	{

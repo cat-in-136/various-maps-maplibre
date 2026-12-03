@@ -1,4 +1,4 @@
-import type { TerrainSource } from '$lib/layer-config';
+import type { TerrainSource } from '#lib/layer-config';
 
 export type TerrainSources = {
 	[id: string]: TerrainSource;

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { initMap } from '$lib/map-initializer';
+	import { initMap } from '#lib/map-initializer';
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import '@maplibre/maplibre-gl-geocoder/dist/maplibre-gl-geocoder.css';
-	import '$lib/maplibre-compound-layer-ui.css';
+	import '#lib/maplibre-compound-layer-ui.css';
 
 	let isDark = false;
 

@@ -6,8 +6,7 @@ import adapter from '@sveltejs/adapter-static';
 export default defineConfig({
 	plugins: [
 		sveltekit({
-			adapter: adapter(),
-			alias: { $lib: 'src/lib' }
+			adapter: adapter()
 		})
 	],
 	build: {

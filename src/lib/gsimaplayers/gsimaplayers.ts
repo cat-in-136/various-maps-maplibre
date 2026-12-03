@@ -1,5 +1,5 @@
-import type { Layer, LayerConfigEntry, LayerGroup } from '$lib/layer-config';
-import { isLayerGroup, isLayerTextJson } from '$lib/layer-config';
+import type { Layer, LayerConfigEntry, LayerGroup } from '#lib/layer-config';
+import { isLayerGroup, isLayerTextJson } from '#lib/layer-config';
 
 export interface GSIMapLayerConfig {
 	url: string;

@@ -1,6 +1,6 @@
 import * as maplibregl from 'maplibre-gl';
-import { createStyleSwapOption } from '$lib/layer-config';
-import type { Layer } from '$lib/layer-config';
+import { createStyleSwapOption } from '#lib/layer-config';
+import type { Layer } from '#lib/layer-config';
 
 export const VectorOverlayLayerCreator = {
 	async addToMap(layer: Layer, map: maplibregl.Map): Promise<void> {

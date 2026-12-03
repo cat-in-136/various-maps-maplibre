@@ -1,7 +1,7 @@
-import { GSIMapLayers } from '$lib/gsimaplayers/gsimaplayers';
-import type { LayerGroup } from '$lib/layer-config';
-import ANCIENT_LAYERS_TXT_URL from '$lib/static/assets/layers_txt/layersAncient.txt?url';
-import OTHERS_LAYERS_TXT_URL from '$lib/static/assets/layers_txt/layersOthers.txt?url';
+import { GSIMapLayers } from '#lib/gsimaplayers/gsimaplayers';
+import type { LayerGroup } from '#lib/layer-config';
+import ANCIENT_LAYERS_TXT_URL from '#lib/static/assets/layers_txt/layersAncient.txt?url';
+import OTHERS_LAYERS_TXT_URL from '#lib/static/assets/layers_txt/layersOthers.txt?url';
 
 export class AncientLayers extends GSIMapLayers {
 	getGroup(title: string = '古地図'): LayerGroup {

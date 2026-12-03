@@ -11,9 +11,11 @@
 		"strict": true,
 		"moduleResolution": "bundler",
 		"rootDir": "."
-	}
-	// Path aliases are handled by https://svelte.dev/docs/kit/configuration#alias
-	// except $lib which is handled by https://svelte.dev/docs/kit/configuration#files
+	},
+	"include": ["src", "test", "*"],
+	"exclude": ["src/service-worker"]
+	// Import aliases are handled by the `imports` field in package.json
+	// (see https://svelte.dev/docs/kit/$lib), with SvelteKit adding `$app` etc.
 	//
 	// If you want to overwrite includes/excludes, make sure to copy over the relevant includes/excludes
 	// from the referenced tsconfig.json - TypeScript does not merge them in

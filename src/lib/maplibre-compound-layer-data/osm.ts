@@ -1,17 +1,17 @@
-import type { LayerConfigEntry } from '$lib/layer-config';
+import type { LayerConfigEntry } from '#lib/layer-config';
 
-import osm_liberty_style from '$lib/static/assets/map-data/osm-liberty-style.min.json?url';
-import osm_liberty_en_style from '$lib/static/assets/map-data/osm-liberty-en-style.min.json?url';
-import osm_maptiler_3d_style from '$lib/static/assets/map-data/osm-maptiler-3d-gl-style.min.json?url';
-import osm_railways_catin136 from '$lib/static/assets/map-data/osm-railways-catin136.min.overlay.json?url';
-import openrailwaymap_style_standard_light from '$lib/static/assets/map-data/openrailwaymap-style-standard-infrastructure.overlay.json?url';
-import openrailwaymap_style_standard_speed from '$lib/static/assets/map-data/openrailwaymap-style-standard-speed.overlay.json?url';
-import openrailwaymap_style_standard_train_protection from '$lib/static/assets/map-data/openrailwaymap-style-standard-train-protection.overlay.json?url';
-import openrailwaymap_style_standard_electrification from '$lib/static/assets/map-data/openrailwaymap-style-standard-electrification.overlay.json?url';
-import openrailwaymap_style_standard_tracks from '$lib/static/assets/map-data/openrailwaymap-style-standard-tracks.overlay.json?url';
-import openrailwaymap_style_standard_operator from '$lib/static/assets/map-data/openrailwaymap-style-standard-operator.overlay.json?url';
-import openrailwaymap_style_standard_routes from '$lib/static/assets/map-data/openrailwaymap-style-standard-routes.overlay.json?url';
-import openrailwaymap_style_standard_light_abandoned_razed from '$lib/static/assets/map-data/openrailwaymap-style-standard-infrastructure-abandoned-razed.overlay.json?url';
+import osm_liberty_style from '#lib/static/assets/map-data/osm-liberty-style.min.json?url';
+import osm_liberty_en_style from '#lib/static/assets/map-data/osm-liberty-en-style.min.json?url';
+import osm_maptiler_3d_style from '#lib/static/assets/map-data/osm-maptiler-3d-gl-style.min.json?url';
+import osm_railways_catin136 from '#lib/static/assets/map-data/osm-railways-catin136.min.overlay.json?url';
+import openrailwaymap_style_standard_light from '#lib/static/assets/map-data/openrailwaymap-style-standard-infrastructure.overlay.json?url';
+import openrailwaymap_style_standard_speed from '#lib/static/assets/map-data/openrailwaymap-style-standard-speed.overlay.json?url';
+import openrailwaymap_style_standard_train_protection from '#lib/static/assets/map-data/openrailwaymap-style-standard-train-protection.overlay.json?url';
+import openrailwaymap_style_standard_electrification from '#lib/static/assets/map-data/openrailwaymap-style-standard-electrification.overlay.json?url';
+import openrailwaymap_style_standard_tracks from '#lib/static/assets/map-data/openrailwaymap-style-standard-tracks.overlay.json?url';
+import openrailwaymap_style_standard_operator from '#lib/static/assets/map-data/openrailwaymap-style-standard-operator.overlay.json?url';
+import openrailwaymap_style_standard_routes from '#lib/static/assets/map-data/openrailwaymap-style-standard-routes.overlay.json?url';
+import openrailwaymap_style_standard_light_abandoned_razed from '#lib/static/assets/map-data/openrailwaymap-style-standard-infrastructure-abandoned-razed.overlay.json?url';
 
 export const OSM_VECTOR_BASE_LAYERS: LayerConfigEntry[] = [
 	{

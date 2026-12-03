@@ -10,26 +10,26 @@ import type {
 } from '@maplibre/maplibre-gl-geocoder';
 import * as VectorTextProtocol from 'maplibre-gl-vector-text-protocol';
 
-import { DynamicAttributionControl } from '$lib/dynamic_attribution_control';
-import { GSIMapLayers } from '$lib/gsimaplayers/gsimaplayers';
-import { AncientLayers, OthersLayers } from '$lib/gsimaplayers/variousmapslocallayerstxt';
-import * as MaplibreCompondLayerUI from '$lib/maplibre-compound-layer-ui';
-import type { LayerConfigEntry, LayerGroup } from '$lib/layer-config';
-import { isLayer, isLayerGroup, isLayerTextJson, isMapStyleJson } from '$lib/layer-config';
+import { DynamicAttributionControl } from '#lib/dynamic_attribution_control';
+import { GSIMapLayers } from '#lib/gsimaplayers/gsimaplayers';
+import { AncientLayers, OthersLayers } from '#lib/gsimaplayers/variousmapslocallayerstxt';
+import * as MaplibreCompondLayerUI from '#lib/maplibre-compound-layer-ui';
+import type { LayerConfigEntry, LayerGroup } from '#lib/layer-config';
+import { isLayer, isLayerGroup, isLayerTextJson, isMapStyleJson } from '#lib/layer-config';
 import {
 	BASE_LAYER_DEFAULT,
 	OVERLAY_LAYER_DEFAULT,
 	setupFreeLayersAttributionHandling
-} from '$lib/maplibre-compound-layer-data/free';
-import * as NonfreeLayer from '$lib/maplibre-compound-layer-data/nonfree';
-import { getTerrainSources } from '$lib/maplibre-compound-layer-data/terrain';
-import { getGsiDemProtocolAction } from '$lib/maplibre-gsi-dem-protocol';
-import { getGeoJsonProtocolAction } from '$lib/maplibre-gl-geojson-tiles-qiita';
+} from '#lib/maplibre-compound-layer-data/free';
+import * as NonfreeLayer from '#lib/maplibre-compound-layer-data/nonfree';
+import { getTerrainSources } from '#lib/maplibre-compound-layer-data/terrain';
+import { getGsiDemProtocolAction } from '#lib/maplibre-gsi-dem-protocol';
+import { getGeoJsonProtocolAction } from '#lib/maplibre-gl-geojson-tiles-qiita';
 import {
 	getCloudSatelliteToPngProtocolAction,
 	getJmaLayerProtocolAction
-} from '$lib/maplibre-live-satellite-layer-protocol';
-import { getPmtilesProtocol } from '$lib/maplibre-pmtiles-protocol';
+} from '#lib/maplibre-live-satellite-layer-protocol';
+import { getPmtilesProtocol } from '#lib/maplibre-pmtiles-protocol';
 
 // MapLibre v6 is ESM-only: bundlers (Vite) need an explicit worker URL.
 setWorkerUrl(workerUrl);
