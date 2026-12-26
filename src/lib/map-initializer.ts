@@ -153,6 +153,15 @@ async function createDroppedLayerEntries(file: File): Promise<{
 			url: URL.createObjectURL(file),
 			layerFormat: { single: 'geojson' }
 		});
+	} else if (/\.topojson$/i.test(file.name) || /\.topo\.json$/i.test(file.name)) {
+		overlay.push({
+			type: 'Layer',
+			id: `dndfile-${id}`,
+			title: file.name,
+			url: `topojson://${URL.createObjectURL(file)}`,
+			attribution: '',
+			layerFormat: { single: 'geojson' }
+		});
 	} else {
 		console.debug(`Unsupported format: ${file.name}`);
 	}
