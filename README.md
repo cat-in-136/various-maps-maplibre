@@ -13,9 +13,4 @@ npm run preview
 
 ## License
 
-Some code is of third-party origin
-
-- maplibre-gl-geojson-tiles-qiita.ts
-  - based on https://github.com/mghs15/maplibre-geojson-tile/ : uncleared license
-
 The license for the map data is as shown in the annotation

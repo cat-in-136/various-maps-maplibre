@@ -24,7 +24,7 @@ import {
 import * as NonfreeLayer from '#lib/maplibre-compound-layer-data/nonfree';
 import { getTerrainSources } from '#lib/maplibre-compound-layer-data/terrain';
 import { getGsiDemProtocolAction } from '#lib/maplibre-gsi-dem-protocol';
-import { getGeoJsonProtocolAction } from '#lib/maplibre-gl-geojson-tiles-qiita';
+import { getGeoJsonProtocolAction } from '#lib/geojson-tile-protocol';
 import {
 	getCloudSatelliteToPngProtocolAction,
 	getJmaLayerProtocolAction
