@@ -276,17 +276,46 @@ class LayerEntry {
 		if (this.#config.html) {
 			const popover = document.createElement('dialog');
 			popover.id = `popover-dialog-${this.#config.id}`;
-			popover.setAttribute('popover', 'popover');
-			popover.innerHTML = `<button popovertarget="${popover.id}" popovertargetaction="hide">
-          <span aria-hidden=”true”>❌</span>
-          <span class="sr-only">Close</span>
-        </button>
-        <hr />
-        ${this.#config.html}`;
+			popover.setAttribute('popover', 'auto');
+
+			const closeBtn = document.createElement('button');
+			closeBtn.type = 'button';
+			closeBtn.setAttribute('popovertarget', popover.id);
+			closeBtn.setAttribute('popovertargetaction', 'hide');
+
+			const icon = document.createElement('span');
+			icon.setAttribute('aria-hidden', 'true');
+			icon.textContent = '❌';
+
+			const srOnly = document.createElement('span');
+			srOnly.className = 'sr-only';
+			srOnly.textContent = 'Close';
+
+			closeBtn.append(icon, srOnly);
+			popover.append(closeBtn, document.createElement('hr'));
 			this.#element.appendChild(popover);
 
+			let mounted = false;
+			popover.addEventListener('toggle', (e) => {
+				if (e.newState !== 'open' || mounted) return;
+
+				try {
+					if (typeof Document.parseHTML === 'function') {
+						const d = Document.parseHTML(this.#config.html);
+						popover.append(...d.body.childNodes);
+					} else {
+						// insecure
+						popover.insertAdjacentHTML('beforeend', this.#config.html);
+					}
+					mounted = true;
+				} catch (err) {
+					console.error('Failed to mount popover content:', err);
+				}
+			});
+
 			const infoBtn = document.createElement('button');
-			infoBtn.innerHTML = 'ℹ️';
+			infoBtn.type = 'button';
+			infoBtn.textContent = 'ℹ️';
 			infoBtn.setAttribute('popovertarget', popover.id);
 			this.#element.appendChild(infoBtn);
 		}
