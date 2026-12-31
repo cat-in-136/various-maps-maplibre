@@ -270,16 +270,19 @@ function getDefaultLayerParamsForPointSymbolIconImage(): {
 	};
 }
 
-/**
- * 地理院 スタイルつき GeoJSON 規約 (gsi-cyberjapan/geojson-with-style-spec) の _html は
- * Leaflet DivIcon の html と同様に HTML 文字列として扱うため、安全にパースしてマウントする。
- * それ以外のプロパティ値はテキスト (textContent) として挿入し、HTML インジェクションを防ぐ。
- */
 function createFeaturePropertyCell(propName: string, value: unknown): HTMLTableCellElement {
-	const td = document.createElement('td');
 	const text = value === null || value === undefined ? '' : String(value);
-	if (propName === '_html' && text !== '') {
+	const td = document.createElement('td');
+
+	/*
+	 * 地理院 スタイルつき GeoJSON 規約 (gsi-cyberjapan/geojson-with-style-spec) の _html は
+	 * Leaflet DivIcon の html と同様に HTML 文字列として扱うため、安全にパースしてマウントする。
+	 */
+	if (propName === '_html' && value !== '') {
 		try {
+			if (typeof value !== 'string') {
+				throw new Error(`_html value must be string but was "${value}"`);
+			}
 			if (typeof Document.parseHTML === 'function') {
 				const parsed = Document.parseHTML(text);
 				td.append(...parsed.body.childNodes);
@@ -292,7 +295,12 @@ function createFeaturePropertyCell(propName: string, value: unknown): HTMLTableC
 			td.textContent = text;
 		}
 	} else {
-		td.textContent = text;
+		const span = document.createElement('span');
+		span.textContent = text;
+		if (typeof value === 'object') {
+			span.title = JSON.stringify(value);
+		}
+		td.appendChild(span);
 	}
 	return td;
 }
