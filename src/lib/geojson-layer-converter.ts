@@ -270,6 +270,33 @@ function getDefaultLayerParamsForPointSymbolIconImage(): {
 	};
 }
 
+/**
+ * 地理院 スタイルつき GeoJSON 規約 (gsi-cyberjapan/geojson-with-style-spec) の _html は
+ * Leaflet DivIcon の html と同様に HTML 文字列として扱うため、安全にパースしてマウントする。
+ * それ以外のプロパティ値はテキスト (textContent) として挿入し、HTML インジェクションを防ぐ。
+ */
+function createFeaturePropertyCell(propName: string, value: unknown): HTMLTableCellElement {
+	const td = document.createElement('td');
+	const text = value === null || value === undefined ? '' : String(value);
+	if (propName === '_html' && text !== '') {
+		try {
+			if (typeof Document.parseHTML === 'function') {
+				const parsed = Document.parseHTML(text);
+				td.append(...parsed.body.childNodes);
+			} else {
+				// insecure
+				td.insertAdjacentHTML('beforeend', text);
+			}
+		} catch (err) {
+			console.error('Failed to mount _html content:', err);
+			td.textContent = text;
+		}
+	} else {
+		td.textContent = text;
+	}
+	return td;
+}
+
 export const GeoJsonLayerConverter = {
 	addToMap(layerFormat: LayerFormat, layer: Layer, map: maplibregl.Map) {
 		const id = layer.id;
@@ -350,23 +377,37 @@ export const GeoJsonLayerConverter = {
 					});
 					const rows = Array.from(columnSet); // 属性名の配列
 
-					let table =
-						'<table border="1" style="border-collapse:collapse;"><thead><tr><th>prop</th>';
+					const table = document.createElement('table');
+					table.setAttribute('border', '1');
+					table.style.borderCollapse = 'collapse';
+
+					const thead = document.createElement('thead');
+					const theadRow = document.createElement('tr');
+					const propHeader = document.createElement('th');
+					propHeader.textContent = 'prop';
+					theadRow.appendChild(propHeader);
 					for (let idx = 0; idx < e.features.length; idx++) {
-						table += `<th>#${idx + 1}</th>`;
+						const th = document.createElement('th');
+						th.textContent = `#${idx + 1}`;
+						theadRow.appendChild(th);
 					}
-					table += '</tr></thead><tbody>';
+					thead.appendChild(theadRow);
+					table.appendChild(thead);
 
+					const tbody = document.createElement('tbody');
 					for (const row of rows) {
-						table += `<tr><td>${row}</td>`;
+						const tr = document.createElement('tr');
+						const propNameCell = document.createElement('td');
+						propNameCell.textContent = row;
+						tr.appendChild(propNameCell);
 						for (const feature of e.features) {
-							table += `<td>${feature.properties[row] ?? ''}</td>`;
+							tr.appendChild(createFeaturePropertyCell(row, feature.properties[row]));
 						}
-						table += '</tr>';
+						tbody.appendChild(tr);
 					}
-					table += '</tbody></table>';
+					table.appendChild(tbody);
 
-					new maplibregl.Popup().setLngLat(e.lngLat).setHTML(table).addTo(map);
+					new maplibregl.Popup().setLngLat(e.lngLat).setDOMContent(table).addTo(map);
 				}
 			});
 			map.on('mouseenter', l.id, (_e) => {
