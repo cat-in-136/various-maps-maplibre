@@ -2,7 +2,7 @@ import * as maplibregl from 'maplibre-gl';
 import type * as maplibreglstyle from '@maplibre/maplibre-gl-style-spec';
 import { GSIMAP_STYLE_OVERRIDE } from '#lib/gsivectorexperimentalstyle';
 import type { Layer, LayerFormat } from '#lib/layer-config';
-import { addVectorTextScheme } from '#lib/vector-text-format';
+import { addVectorTextScheme, getGpxTrackPoints, type TrackPoint } from '#lib/vector-text-format';
 
 function getPaintForPolygonFill(
 	layer: Layer
@@ -270,6 +270,28 @@ function getDefaultLayerParamsForPointSymbolIconImage(): {
 	};
 }
 
+function findNearestTrackPoint(
+	trackPoints: TrackPoint[],
+	lng: number,
+	lat: number
+): { point: TrackPoint; index: number } {
+	// Scale longitude by cos(latitude) so distances are not biased at high latitudes.
+	const cosLat = Math.cos((lat * Math.PI) / 180);
+	let nearestIndex = 0;
+	let nearestDistance = Infinity;
+	for (let i = 0; i < trackPoints.length; i++) {
+		const point = trackPoints[i];
+		const dLat = point.lat - lat;
+		const dLon = (point.lon - lng) * cosLat;
+		const distance = dLon * dLon + dLat * dLat;
+		if (distance < nearestDistance) {
+			nearestDistance = distance;
+			nearestIndex = i;
+		}
+	}
+	return { point: trackPoints[nearestIndex], index: nearestIndex };
+}
+
 function createFeaturePropertyCell(propName: string, value: unknown): HTMLTableCellElement {
 	const text = value === null || value === undefined ? '' : String(value);
 	const td = document.createElement('td');
@@ -311,6 +333,7 @@ export const GeoJsonLayerConverter = {
 		let vectorSource: maplibregl.VectorSourceSpecification;
 		const source = `source-${id}-geojson`;
 		let sourceLayer: string | undefined = undefined;
+		let gpxTrackPointsUrl: string | undefined = undefined;
 		if ((layerFormat as { tile: 'geojson' }).tile === 'geojson') {
 			vectorSource = {
 				type: 'vector',
@@ -332,6 +355,11 @@ export const GeoJsonLayerConverter = {
 			sourceLayer = 'v'; // 変換時、source-layer 名は "v" としている
 		} else if ((layerFormat as { single: 'geojson' }).single === 'geojson') {
 			const data = addVectorTextScheme(layer.url);
+			if (data.startsWith('gpx://')) {
+				// Track points are parsed and cached by the GPX protocol handler while
+				// loading the source, so the click handler can look them up synchronously.
+				gpxTrackPointsUrl = data;
+			}
 			map.addSource(source, {
 				type: 'geojson',
 				data,
@@ -379,39 +407,73 @@ export const GeoJsonLayerConverter = {
 			map.addLayer(l);
 			map.on('click', l.id, (e) => {
 				if (e.features && e.features.length > 0) {
-					const columnSet = new Set<string>();
-					e.features.forEach((f) => {
-						Object.keys(f.properties).forEach((k) => columnSet.add(k));
-					});
-					const rows = Array.from(columnSet); // 属性名の配列
+					// For GPX track features, show the nearest trkpt's attributes instead of
+					// raw LineString feature properties (which contain internal metadata like
+					// _gpxType and verbose coordinateProperties). Waypoints/routes keep the
+					// generic property table.
+					let nearestTrackPoint: { point: TrackPoint; index: number } | null = null;
+					const isTrackClick =
+						gpxTrackPointsUrl !== undefined &&
+						e.features.some((f) => f.properties?._gpxType === 'trk');
+					if (isTrackClick) {
+						const trackPoints = getGpxTrackPoints(gpxTrackPointsUrl);
+						if (trackPoints && trackPoints.length > 0) {
+							nearestTrackPoint = findNearestTrackPoint(trackPoints, e.lngLat.lng, e.lngLat.lat);
+						}
+					}
 
 					const table = document.createElement('table');
 					table.setAttribute('border', '1');
 					table.style.borderCollapse = 'collapse';
 
-					const thead = document.createElement('thead');
-					const theadRow = document.createElement('tr');
-					const propHeader = document.createElement('th');
-					propHeader.textContent = 'prop';
-					theadRow.appendChild(propHeader);
-					for (let idx = 0; idx < e.features.length; idx++) {
-						const th = document.createElement('th');
-						th.textContent = `#${idx + 1}`;
-						theadRow.appendChild(th);
-					}
-					thead.appendChild(theadRow);
-					table.appendChild(thead);
-
 					const tbody = document.createElement('tbody');
-					for (const row of rows) {
-						const tr = document.createElement('tr');
-						const propNameCell = document.createElement('td');
-						propNameCell.textContent = row;
-						tr.appendChild(propNameCell);
-						for (const feature of e.features) {
-							tr.appendChild(createFeaturePropertyCell(row, feature.properties[row]));
+					if (nearestTrackPoint) {
+						const tr0 = document.createElement('tr');
+						const td0 = document.createElement('td');
+						td0.colSpan = 2;
+						td0.textContent = `最近傍のトラックポイント (#${nearestTrackPoint.index + 1})`;
+						tr0.appendChild(td0);
+						tbody.appendChild(tr0);
+						for (const key of Object.keys(nearestTrackPoint.point)) {
+							const tr = document.createElement('tr');
+							const tdKey = document.createElement('td');
+							tdKey.textContent = key;
+							const tdVal = document.createElement('td');
+							tdVal.textContent = String(nearestTrackPoint.point[key]);
+							tr.appendChild(tdKey);
+							tr.appendChild(tdVal);
+							tbody.appendChild(tr);
 						}
-						tbody.appendChild(tr);
+					} else {
+						const columnSet = new Set<string>();
+						e.features.forEach((f) => {
+							Object.keys(f.properties).forEach((k) => columnSet.add(k));
+						});
+						const rows = Array.from(columnSet); // 属性名の配列
+
+						const thead = document.createElement('thead');
+						const theadRow = document.createElement('tr');
+						const propHeader = document.createElement('th');
+						propHeader.textContent = 'prop';
+						theadRow.appendChild(propHeader);
+						for (let idx = 0; idx < e.features.length; idx++) {
+							const th = document.createElement('th');
+							th.textContent = `#${idx + 1}`;
+							theadRow.appendChild(th);
+						}
+						thead.appendChild(theadRow);
+						table.appendChild(thead);
+
+						for (const row of rows) {
+							const tr = document.createElement('tr');
+							const propNameCell = document.createElement('td');
+							propNameCell.textContent = row;
+							tr.appendChild(propNameCell);
+							for (const feature of e.features) {
+								tr.appendChild(createFeaturePropertyCell(row, feature.properties[row]));
+							}
+							tbody.appendChild(tr);
+						}
 					}
 					table.appendChild(tbody);
 

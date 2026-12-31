@@ -1,9 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
 	addVectorTextScheme,
 	getFormatFromScheme,
 	getVectorTextFormat,
 	hasVectorTextScheme,
+	parseGpxTrackPoints,
 	stripVectorTextScheme
 } from './vector-text-format';
 
@@ -129,6 +130,145 @@ describe('stripVectorTextScheme', () => {
 	it('returns URL unchanged when no prefix matches', () => {
 		expect(stripVectorTextScheme('https://example.com/data')).toBe('https://example.com/data');
 		expect(stripVectorTextScheme('unknown://url')).toBe('unknown://url');
+	});
+});
+
+// Minimal DOM tree used to exercise parseGpxTrackPoints in the node test environment.
+class FakeElement {
+	localName: string;
+	tagName: string;
+	children: FakeElement[];
+	private text: string;
+	private attrs: Record<string, string>;
+
+	constructor(
+		name: string,
+		options: { attrs?: Record<string, string>; children?: FakeElement[]; text?: string } = {}
+	) {
+		this.tagName = name;
+		this.localName = name.includes(':') ? name.slice(name.indexOf(':') + 1) : name;
+		this.attrs = options.attrs ?? {};
+		this.children = options.children ?? [];
+		this.text = options.text ?? '';
+	}
+
+	get textContent(): string {
+		if (this.children.length > 0) {
+			return this.children.map((child) => child.textContent).join('');
+		}
+		return this.text;
+	}
+
+	getAttribute(name: string): string | null {
+		return name in this.attrs ? this.attrs[name] : null;
+	}
+}
+
+function parseWithRoot(root: FakeElement) {
+	class FakeDOMParser {
+		parseFromString() {
+			return { documentElement: root } as unknown as Document;
+		}
+	}
+	vi.stubGlobal('DOMParser', FakeDOMParser);
+	return parseGpxTrackPoints('<gpx/>');
+}
+
+afterEach(() => {
+	vi.unstubAllGlobals();
+});
+
+describe('parseGpxTrackPoints', () => {
+	it('extracts coordinates, direct children and nested extension values', () => {
+		const root = new FakeElement('gpx:gpx', {
+			children: [
+				new FakeElement('gpx:trk', {
+					children: [
+						new FakeElement('gpx:trkseg', {
+							children: [
+								new FakeElement('gpx:trkpt', {
+									attrs: { lat: '35.6812', lon: '139.7671' },
+									children: [
+										new FakeElement('ele', { text: '45.2' }),
+										new FakeElement('time', { text: '2024-01-01T08:00:00Z' }),
+										new FakeElement('extensions', {
+											children: [
+												new FakeElement('gpxtpx:TrackPointExtension', {
+													children: [
+														new FakeElement('gpxtpx:hr', { text: '142' }),
+														new FakeElement('gpxtpx:cad', { text: '85' })
+													]
+												}),
+												new FakeElement('power', { text: '200' })
+											]
+										})
+									]
+								})
+							]
+						})
+					]
+				})
+			]
+		});
+
+		expect(parseWithRoot(root)).toEqual([
+			{
+				lon: 139.7671,
+				lat: 35.6812,
+				ele: 45.2,
+				time: '2024-01-01T08:00:00Z',
+				hr: 142,
+				cad: 85,
+				power: 200
+			}
+		]);
+	});
+
+	it('skips track points with missing or invalid coordinates', () => {
+		const makeTrkpt = (attrs: Record<string, string>) =>
+			new FakeElement('trkpt', { attrs, children: [new FakeElement('ele', { text: '10' })] });
+		const root = new FakeElement('gpx', {
+			children: [
+				new FakeElement('trk', {
+					children: [
+						new FakeElement('trkseg', {
+							children: [
+								makeTrkpt({ lat: '35.0' }),
+								makeTrkpt({ lon: '139.0' }),
+								makeTrkpt({ lat: '', lon: '139.0' }),
+								makeTrkpt({ lat: 'abc', lon: '139.0' }),
+								makeTrkpt({ lat: '35.0', lon: '139.0' })
+							]
+						})
+					]
+				})
+			]
+		});
+
+		expect(parseWithRoot(root)).toEqual([{ lon: 139, lat: 35, ele: 10 }]);
+	});
+
+	it('collects track points from multiple tracks and segments', () => {
+		const trkpt = (lat: string, lon: string) => new FakeElement('trkpt', { attrs: { lat, lon } });
+		const root = new FakeElement('gpx', {
+			children: [
+				new FakeElement('trk', {
+					children: [
+						new FakeElement('trkseg', { children: [trkpt('1', '2')] }),
+						new FakeElement('trkseg', { children: [trkpt('3', '4')] })
+					]
+				}),
+				new FakeElement('trk', {
+					children: [new FakeElement('trkseg', { children: [trkpt('5', '6')] })]
+				})
+			]
+		});
+
+		expect(parseWithRoot(root)).toEqual([
+			{ lon: 2, lat: 1 },
+			{ lon: 4, lat: 3 },
+			{ lon: 6, lat: 5 }
+		]);
 	});
 });
 

@@ -24,6 +24,80 @@ const SCHEME_PREFIX: Record<VectorTextFormat, string> = {
 	tcx: 'tcx://'
 };
 
+/**
+ * A single track point extracted from GPX XML.
+ * lon/lat are mandatory; every child element under trkpt
+ * (ele, time, hr, extensions like gpxtpx:hr, etc.) is captured
+ * into an object property keyed by its local tag name.
+ */
+export type TrackPoint = {
+	lon: number;
+	lat: number;
+	[key: string]: unknown;
+};
+
+/** Convert numeric strings to numbers, otherwise keep as string. */
+function parseNumericText(text: string): unknown {
+	const trimmed = text.trim();
+	if (trimmed === '') return text;
+	const n = Number(trimmed);
+	if (!Number.isFinite(n)) return text;
+	// Preserve identifiers with meaningful leading zeros (e.g. "001").
+	if (/^[+-]?0\d/.test(trimmed)) return text;
+	return n;
+}
+
+function localNameOf(el: Element): string {
+	return el.localName || el.tagName;
+}
+
+function addRecordValue(record: Record<string, unknown>, name: string, value: unknown): void {
+	const existing = record[name];
+	if (existing === undefined) {
+		record[name] = value;
+	} else if (Array.isArray(existing)) {
+		existing.push(value);
+	} else {
+		record[name] = [existing, value];
+	}
+}
+
+/**
+ * Flatten child elements of `el` into a plain record keyed by local tag name.
+ * Nested containers such as GPX <extensions><gpxtpx:TrackPointExtension>... are
+ * traversed so leaf values like <gpxtpx:hr> surface as `hr`.
+ */
+function collectChildValues(el: Element, record: Record<string, unknown>): void {
+	for (const child of Array.from(el.children)) {
+		if (child.children.length > 0) {
+			collectChildValues(child, record);
+			continue;
+		}
+		const text = child.textContent?.trim();
+		if (!text) continue;
+		addRecordValue(record, localNameOf(child), parseNumericText(text));
+	}
+}
+
+/**
+ * Find trkpt elements under trk > trkseg, matching by local name so GPX files
+ * using namespace prefixes (e.g. <gpx:trk>) are also supported.
+ */
+function collectTrackPointElements(root: Element, out: Element[] = []): Element[] {
+	for (const child of Array.from(root.children)) {
+		if (localNameOf(child) === 'trk') {
+			for (const seg of Array.from(child.children)) {
+				if (localNameOf(seg) !== 'trkseg') continue;
+				for (const point of Array.from(seg.children)) {
+					if (localNameOf(point) === 'trkpt') out.push(point);
+				}
+			}
+		}
+		collectTrackPointElements(child, out);
+	}
+	return out;
+}
+
 const EXTENSION_FORMATS: Record<string, VectorTextFormat> = {
 	'.topo.json': 'topojson',
 	'.topojson': 'topojson',
@@ -95,6 +169,53 @@ export function stripVectorTextScheme(url: string): string {
 	return url;
 }
 
+// Track points parsed while loading a GPX source, keyed by scheme-less URL.
+const gpxTrackPointsCache = new Map<string, TrackPoint[]>();
+
+/**
+ * Return track points parsed for a GPX URL, or undefined if the URL has not
+ * been loaded (or is not GPX). Avoids fetching the GPX file a second time.
+ */
+export function getGpxTrackPoints(url: string): TrackPoint[] | undefined {
+	return gpxTrackPointsCache.get(stripVectorTextScheme(url));
+}
+
+/**
+ * Parse GPX XML and extract track points from all trkseg elements.
+ * Returns an array of TrackPoint objects.
+ */
+export function parseGpxTrackPoints(gpxXml: string): TrackPoint[] {
+	const doc = new DOMParser().parseFromString(gpxXml, 'application/xml');
+	const root = doc.documentElement;
+	if (!root) return [];
+	const trkPoints = collectTrackPointElements(root);
+
+	const points: TrackPoint[] = [];
+
+	for (const trkpt of trkPoints) {
+		const latAttr = trkpt.getAttribute('lat');
+		const lonAttr = trkpt.getAttribute('lon');
+
+		// Skip missing or invalid coordinates (Number(null) would become 0).
+		if (latAttr === null || latAttr.trim() === '' || lonAttr === null || lonAttr.trim() === '') {
+			continue;
+		}
+		const lat = Number(latAttr);
+		const lon = Number(lonAttr);
+		if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+
+		const point: TrackPoint = { lon, lat };
+		collectChildValues(trkpt, point);
+		// Ensure a child element named lon/lat cannot overwrite the coordinates.
+		point.lon = lon;
+		point.lat = lat;
+
+		points.push(point);
+	}
+
+	return points;
+}
+
 /**
  * Add a scheme prefix (`scheme://`) to `url` when its extension matches a supported format
  * and no scheme prefix is already present. Otherwise returns `url` unchanged.
@@ -144,6 +265,13 @@ export const maplibreVectorTextProtocol = async (
 	}
 
 	const text = await response.text();
+	if (fmt === 'gpx') {
+		try {
+			gpxTrackPointsCache.set(baseUrl, parseGpxTrackPoints(text));
+		} catch (err) {
+			console.debug(`Failed to extract GPX track points from ${baseUrl}: ${err}`);
+		}
+	}
 	const data = await convertFromFormat(fmt, text);
 	return { data };
 };
