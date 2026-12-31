@@ -2,6 +2,7 @@ import * as maplibregl from 'maplibre-gl';
 import type * as maplibreglstyle from '@maplibre/maplibre-gl-style-spec';
 import { GSIMAP_STYLE_OVERRIDE } from '#lib/gsivectorexperimentalstyle';
 import type { Layer, LayerFormat } from '#lib/layer-config';
+import { addVectorTextScheme } from '#lib/vector-text-format';
 
 function getPaintForPolygonFill(
 	layer: Layer
@@ -295,14 +296,7 @@ export const GeoJsonLayerConverter = {
 			map.addSource(source, vectorSource);
 			sourceLayer = 'v'; // 変換時、source-layer 名は "v" としている
 		} else if ((layerFormat as { single: 'geojson' }).single === 'geojson') {
-			const data =
-				!/^kml:\/\//.test(layer.url) && /\.kml$/i.test(layer.url)
-					? `kml://${layer.url}`
-					: !/^topojson:\/\//.test(layer.url) && /\.topojson/i.test(layer.url)
-						? `topojson://${layer.url}`
-						: !/^gpx:\/\//.test(layer.url) && /\.gpx$/i.test(layer.url)
-							? `gpx://${layer.url}`
-							: layer.url;
+			const data = addVectorTextScheme(layer.url);
 			map.addSource(source, {
 				type: 'geojson',
 				data,

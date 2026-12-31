@@ -217,7 +217,7 @@ class LayerEntry {
 						? 'geojson'
 						: 'vector'
 			};
-		} else if (/\.(geojson|topojson|kml|gpx)$/.test(config.url)) {
+		} else if (/\.(geojson|topojson|topo\.json|kml|gpx|tcx)(?:[?#].*)?$/i.test(config.url)) {
 			this.#layerFormat = { single: 'geojson' };
 		} else {
 			this.#layerFormat = 'style';

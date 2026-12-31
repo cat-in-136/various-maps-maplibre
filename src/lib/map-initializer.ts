@@ -8,7 +8,8 @@ import type {
 	MaplibreGeocoderApiConfig,
 	MaplibreGeocoderFeatureResults
 } from '@maplibre/maplibre-gl-geocoder';
-import * as VectorTextProtocol from 'maplibre-gl-vector-text-protocol';
+// Vector text protocol (replaces maplibre-gl-vector-text-protocol)
+import { registerProtocols as registerVectorTextProtocols } from '#lib/vector-text-format';
 
 import { DynamicAttributionControl } from '#lib/dynamic_attribution_control';
 import { GSIMapLayers } from '#lib/gsimaplayers/gsimaplayers';
@@ -142,6 +143,15 @@ async function createDroppedLayerEntries(file: File): Promise<{
 			id: `dndfile-${id}`,
 			title: file.name,
 			url: `kml://${URL.createObjectURL(file)}`,
+			attribution: '',
+			layerFormat: { single: 'geojson' }
+		});
+	} else if (/\.tcx$/i.test(file.name) || file.type === 'application/vnd.google-earth.tcx+xml') {
+		overlay.push({
+			type: 'Layer',
+			id: `dndfile-${id}`,
+			title: file.name,
+			url: `tcx://${URL.createObjectURL(file)}`,
 			attribution: '',
 			layerFormat: { single: 'geojson' }
 		});
@@ -322,7 +332,7 @@ export function addMapControls(
 export function registerProtocols(map: maplibregl.Map): void {
 	map.on('load', () => {
 		maplibregl.addProtocol('geojson-tile', getGeoJsonProtocolAction());
-		VectorTextProtocol.addProtocols(maplibregl);
+		registerVectorTextProtocols();
 		maplibregl.addProtocol('jma', getJmaLayerProtocolAction('jma'));
 		maplibregl.addProtocol(
 			'cloud-satellite-png',
